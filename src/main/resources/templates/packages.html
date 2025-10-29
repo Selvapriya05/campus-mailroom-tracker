@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Package Management - Campus Mailroom</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+    <div class="header">
+        <h1>📦 Campus Mailroom Management System v2.1</h1>
+        <div class="user-info">
+            <span class="time">18:18</span>
+            <div class="user-avatar">A</div>
+            <div>
+                <div>Admin User</div>
+                <small>Administrator</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="sidebar">
+            <a href="/dashboard" class="sidebar-item">
+                <span>📊</span> Dashboard
+            </a>
+            <a href="/packages" class="sidebar-item active">
+                <span>📦</span> Package Management
+            </a>
+            <a href="/tracking" class="sidebar-item">
+                <span>🚚</span> Delivery Tracking
+            </a>
+            <a href="/users" class="sidebar-item">
+                <span>👥</span> User Management
+            </a>
+            <a href="/reports" class="sidebar-item">
+                <span>📈</span> Reports & Analytics
+            </a>
+            <a href="/settings" class="sidebar-item">
+                <span>⚙️</span> System Settings
+            </a>
+        </div>
+        
+        <div class="main-content">
+            <h2>📦 Package Management</h2>
+            
+            <div class="action-bar">
+                <button class="btn btn-primary" onclick="showAddPackageModal()">+ Add Package</button>
+                <button class="btn btn-success">📥 Bulk Import</button>
+                <button class="btn btn-info">📤 Export Data</button>
+            </div>
+            
+            <div class="package-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Package ID</th>
+                            <th>Sender</th>
+                            <th>Recipient</th>
+                            <th>Description</th>
+                            <th>Status</th>
+                            <th>Received Date</th>
+                            <th>Weight</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="packageTableBody">
+                        <tr>
+                            <td colspan="8" class="no-data">No packages found. Click "Add Package" to get started.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Package Modal -->
+    <div id="addPackageModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeAddPackageModal()">&times;</span>
+            <h3>Add New Package</h3>
+            <form id="addPackageForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Sender Email:</label>
+                        <input type="email" id="senderEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Recipient Email:</label>
+                        <input type="email" id="recipientEmail" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Description:</label>
+                    <input type="text" id="description" required>
+                </div>
+                <div class="form-group">
+                    <label>Weight (kg):</label>
+                    <input type="number" id="weight" step="0.1" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Package</button>
+            </form>
+        </div>
+    </div>
+    
+    <style>
+        .action-bar {
+            margin: 20px 0;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .package-table {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 8px;
+            width: 500px;
+            max-width: 90%;
+        }
+        
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            color: black;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+            flex: 1;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+    </style>
+    
+    <script>
+        function showAddPackageModal() {
+            document.getElementById('addPackageModal').style.display = 'block';
+        }
+        
+        function closeAddPackageModal() {
+            document.getElementById('addPackageModal').style.display = 'none';
+        }
+        
+        document.getElementById('addPackageForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const packageData = {
+                senderEmail: document.getElementById('senderEmail').value,
+                recipientEmail: document.getElementById('recipientEmail').value,
+                description: document.getElementById('description').value,
+                weight: parseFloat(document.getElementById('weight').value)
+            };
+            
+            // Add to table
+            addPackageToTable(packageData);
+            closeAddPackageModal();
+            this.reset();
+        });
+        
+        function addPackageToTable(packageData) {
+            const tbody = document.getElementById('packageTableBody');
+            const noDataRow = tbody.querySelector('.no-data');
+            if (noDataRow) {
+                tbody.removeChild(noDataRow.parentElement);
+            }
+            
+            const row = tbody.insertRow();
+            const packageId = 'PKG' + String(Date.now()).slice(-6);
+            
+            row.innerHTML = `
+                <td>${packageId}</td>
+                <td>${packageData.senderEmail}</td>
+                <td>${packageData.recipientEmail}</td>
+                <td>${packageData.description}</td>
+                <td><span class="status-badge received">Received</span></td>
+                <td>${new Date().toLocaleDateString()}</td>
+                <td>${packageData.weight} kg</td>
+                <td>
+                    <button class="btn-small btn-primary" onclick="updateStatus('${packageId}')">Update Status</button>
+                    <button class="btn-small btn-info" onclick="viewDetails('${packageId}')">View</button>
+                </td>
+            `;
+        }
+        
+        function updateStatus(packageId) {
+            const newStatus = prompt('Enter new status (Received/InTransit/Delivered/PickedUp):');
+            if (newStatus) {
+                alert(`Status updated for ${packageId}: ${newStatus}`);
+            }
+        }
+        
+        function viewDetails(packageId) {
+            alert(`Viewing details for package: ${packageId}`);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+com\campusmailroom\model\PackageLog.class
+com\campusmailroom\repository\UserRepository.class
+com\campusmailroom\PackageDeliveryApplication.class
+com\campusmailroom\repository\PackageRepository.class
+com\campusmailroom\controller\ReportController.class
+com\campusmailroom\service\UserService.class
+com\campusmailroom\model\User.class
+com\campusmailroom\controller\UserController.class
+com\campusmailroom\controller\WebController.class
+com\campusmailroom\controller\PackageController.class
+com\campusmailroom\repository\PackageLogRepository.class
+com\campusmailroom\model\Package.class
+com\campusmailroom\service\PackageService.class

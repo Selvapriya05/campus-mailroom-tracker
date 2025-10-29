@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Mailroom Package Tracker</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header { background: #007bff; color: white; padding: 20px; border-radius: 5px; }
+        .nav { margin: 20px 0; }
+        .nav a { margin-right: 15px; padding: 10px 15px; background: #f8f9fa; text-decoration: none; border-radius: 3px; }
+        .card { border: 1px solid #ddd; padding: 20px; margin: 10px 0; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Campus Mailroom Package Tracker</h1>
+            <p>Manage incoming and outgoing parcels, track delivery status, and maintain logs</p>
+        </div>
+        
+        <div class="nav">
+            <a href="/packages">View Packages</a>
+            <a href="/users">Manage Users</a>
+            <a href="/reports">Reports</a>
+        </div>
+        
+        <div class="card">
+            <h2>System Features</h2>
+            <ul>
+                <li>Log incoming and outgoing packages</li>
+                <li>Track package delivery status</li>
+                <li>Generate reports on delivery times and package volume</li>
+                <li>User management for students, staff, and mailroom staff</li>
+            </ul>
+        </div>
+        
+        <div class="card">
+            <h2>API Endpoints</h2>
+            <ul>
+                <li><strong>POST /api/users</strong> - Register new user</li>
+                <li><strong>GET /api/users</strong> - View all users</li>
+                <li><strong>POST /api/packages</strong> - Log new package</li>
+                <li><strong>GET /api/packages</strong> - View package details</li>
+                <li><strong>POST /api/packages/{id}/status</strong> - Update package status</li>
+                <li><strong>GET /api/packages/{id}/logs</strong> - View logs for a package</li>
+                <li><strong>GET /api/reports/status-summary</strong> - Report: count of packages by status</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

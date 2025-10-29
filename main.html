@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Mailroom Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            font-size: 18px;
+            font-weight: 500;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            background: #3498db;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .container {
+            display: flex;
+            min-height: calc(100vh - 70px);
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: white;
+            border-right: 1px solid #e9ecef;
+            padding: 20px 0;
+        }
+        
+        .sidebar-item {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #495057;
+            text-decoration: none;
+            transition: background-color 0.2s;
+            cursor: pointer;
+        }
+        
+        .sidebar-item:hover, .sidebar-item.active {
+            background-color: #e3f2fd;
+            color: #1976d2;
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 20px;
+        }
+        
+        .top-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .search-bar {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .search-bar input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 300px;
+        }
+        
+        .search-btn {
+            padding: 8px 16px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card.blue { border-left-color: #007bff; }
+        .stat-card.orange { border-left-color: #fd7e14; }
+        .stat-card.green { border-left-color: #28a745; }
+        .stat-card.purple { border-left-color: #6f42c1; }
+        
+        .stat-number {
+            font-size: 36px;
+            font-weight: bold;
+            color: #007bff;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #6c757d;
+            font-size: 14px;
+        }
+        
+        .section {
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .section-header {
+            background: #007bff;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: 500;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .btn-primary { background: #007bff; color: white; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-info { background: #17a2b8; color: white; }
+        
+        .table-container {
+            padding: 20px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .no-data {
+            text-align: center;
+            color: #6c757d;
+            padding: 40px;
+        }
+        
+        .status-filter {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: white;
+        }
+        
+        .refresh-btn {
+            background: white;
+            border: 1px solid #007bff;
+            color: #007bff;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .packages-today {
+            background: #007bff;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        
+        .active-sessions {
+            background: #28a745;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 8px;
+            width: 500px;
+            max-width: 90%;
+        }
+        
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            color: black;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+            flex: 1;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .status-badge.received {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .btn-small {
+            padding: 4px 8px;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📦 Campus Mailroom Management System v2.1</h1>
+        <div class="user-info">
+            <span id="current-time">18:18</span>
+            <div class="user-avatar">A</div>
+            <div>
+                <div>Admin User</div>
+                <small>Administrator</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="sidebar">
+            <div class="sidebar-item active" onclick="showDashboard()">
+                <span>📊</span> Dashboard
+            </div>
+            <div class="sidebar-item" onclick="showPackages()">
+                <span>📦</span> Package Management
+            </div>
+            <div class="sidebar-item" onclick="showTracking()">
+                <span>🚚</span> Delivery Tracking
+            </div>
+            <div class="sidebar-item" onclick="showUsers()">
+                <span>👥</span> User Management
+            </div>
+            <div class="sidebar-item" onclick="showReports()">
+                <span>📈</span> Reports & Analytics
+            </div>
+            <div class="sidebar-item" onclick="showSettings()">
+                <span>⚙️</span> System Settings
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="top-section">
+                <h2>📦 Package Tracker</h2>
+                <div class="search-bar">
+                    <input type="text" placeholder="Search packages, users, tracking numbers...">
+                    <button class="search-btn">🔍 Search</button>
+                </div>
+                <div>
+                    <span class="packages-today">Packages Today: 0</span>
+                    <span class="active-sessions">Active Sessions: 1</span>
+                </div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <div class="stat-number" id="total-packages">0</div>
+                    <div class="stat-label">Total Packages</div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-number" id="pending-delivery">0</div>
+                    <div class="stat-label">Pending Delivery</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-number" id="delivered-today">0</div>
+                    <div class="stat-label">Delivered Today</div>
+                </div>
+                <div class="stat-card purple">
+                    <div class="stat-number" id="active-users">0</div>
+                    <div class="stat-label">Active Users</div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="section-header">
+                    <div class="section-title">📋 Package Management</div>
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" onclick="showAddPackageModal()">+ Add Package</button>
+                        <button class="btn btn-success">📥 Bulk Import</button>
+                        <button class="btn btn-info">📤 Export Data</button>
+                        <select class="status-filter">
+                            <option>All Status</option>
+                            <option>Received</option>
+                            <option>In Transit</option>
+                            <option>Delivered</option>
+                            <option>Picked Up</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3>📋 Package Management</h3>
+                        <button class="refresh-btn" onclick="refreshPackages()">🔄 Refresh</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Package ID</th>
+                                <th>Recipient</th>
+                                <th>Description</th>
+                                <th>Status</th>
+                                <th>Received Date</th>
+                                <th>Weight</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="packageTableBody">
+                            <tr>
+                                <td colspan="7" class="no-data">No packages found</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="section-header">
+                    <div class="section-title">👥 Recent User Activity</div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Last Activity</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="userTableBody">
+                            <tr>
+                                <td colspan="6" class="no-data">No users found</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Package Modal -->
+    <div id="addPackageModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeAddPackageModal()">&times;</span>
+            <h3>Add New Package</h3>
+            <form id="addPackageForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Sender Email:</label>
+                        <input type="email" id="senderEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Recipient Email:</label>
+                        <input type="email" id="recipientEmail" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Description:</label>
+                    <input type="text" id="description" required>
+                </div>
+                <div class="form-group">
+                    <label>Weight (kg):</label>
+                    <input type="number" id="weight" step="0.1" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Package</button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        let packageCount = 0;
+        let userCount = 0;
+        
+        // Update time every second
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { 
+                hour12: false, 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+            document.getElementById('current-time').textContent = timeString;
+        }
+        
+        setInterval(updateTime, 1000);
+        updateTime();
+        
+        // Sidebar navigation
+        function showDashboard() {
+            setActiveMenuItem(0);
+        }
+        
+        function showPackages() {
+            setActiveMenuItem(1);
+        }
+        
+        function showTracking() {
+            setActiveMenuItem(2);
+        }
+        
+        function showUsers() {
+            setActiveMenuItem(3);
+        }
+        
+        function showReports() {
+            setActiveMenuItem(4);
+        }
+        
+        function showSettings() {
+            setActiveMenuItem(5);
+        }
+        
+        function setActiveMenuItem(index) {
+            const items = document.querySelectorAll('.sidebar-item');
+            items.forEach(item => item.classList.remove('active'));
+            items[index].classList.add('active');
+        }
+        
+        // Package management
+        function showAddPackageModal() {
+            document.getElementById('addPackageModal').style.display = 'block';
+        }
+        
+        function closeAddPackageModal() {
+            document.getElementById('addPackageModal').style.display = 'none';
+        }
+        
+        function refreshPackages() {
+            alert('Packages refreshed!');
+        }
+        
+        document.getElementById('addPackageForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const packageData = {
+                senderEmail: document.getElementById('senderEmail').value,
+                recipientEmail: document.getElementById('recipientEmail').value,
+                description: document.getElementById('description').value,
+                weight: parseFloat(document.getElementById('weight').value)
+            };
+            
+            addPackageToTable(packageData);
+            closeAddPackageModal();
+            this.reset();
+            updateStats();
+        });
+        
+        function addPackageToTable(packageData) {
+            const tbody = document.getElementById('packageTableBody');
+            const noDataRow = tbody.querySelector('.no-data');
+            if (noDataRow) {
+                tbody.removeChild(noDataRow.parentElement);
+            }
+            
+            const row = tbody.insertRow();
+            const packageId = 'PKG' + String(Date.now()).slice(-6);
+            packageCount++;
+            
+            row.innerHTML = `
+                <td>${packageId}</td>
+                <td>${packageData.recipientEmail}</td>
+                <td>${packageData.description}</td>
+                <td><span class="status-badge received">Received</span></td>
+                <td>${new Date().toLocaleDateString()}</td>
+                <td>${packageData.weight} kg</td>
+                <td>
+                    <button class="btn-small btn-primary" onclick="updateStatus('${packageId}')">Update Status</button>
+                    <button class="btn-small btn-info" onclick="viewDetails('${packageId}')">View</button>
+                </td>
+            `;
+        }
+        
+        function updateStatus(packageId) {
+            const newStatus = prompt('Enter new status (Received/InTransit/Delivered/PickedUp):');
+            if (newStatus) {
+                alert(`Status updated for ${packageId}: ${newStatus}`);
+            }
+        }
+        
+        function viewDetails(packageId) {
+            alert(`Viewing details for package: ${packageId}`);
+        }
+        
+        function updateStats() {
+            document.getElementById('total-packages').textContent = packageCount;
+            document.getElementById('active-users').textContent = userCount;
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('addPackageModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+        
+        // Initialize with some sample data
+        setTimeout(() => {
+            // Add sample user
+            const userTbody = document.getElementById('userTableBody');
+            const noUserRow = userTbody.querySelector('.no-data');
+            if (noUserRow) {
+                userTbody.removeChild(noUserRow.parentElement);
+            }
+            
+            const userRow = userTbody.insertRow();
+            userCount++;
+            userRow.innerHTML = `
+                <td>1</td>
+                <td>Admin User</td>
+                <td>admin@campus.edu</td>
+                <td>Administrator</td>
+                <td>Just now</td>
+                <td><span class="status-badge received">Active</span></td>
+            `;
+            
+            updateStats();
+        }, 1000);
+    </script>
+</body>
+</html>
